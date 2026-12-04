@@ -78,6 +78,7 @@ def _action(clone: Path, **env: str) -> subprocess.CompletedProcess:
         "PR_USER": "",
         "HEAD_REF": "",
         "ACTOR": "",
+        "PR_TITLE": "",
     }
     full.update(env)
     return subprocess.run(
@@ -402,6 +403,79 @@ def test_commit_subject_passes_good_subjects_and_reads_types(repo) -> None:
         ).returncode
         == 0
     )
+
+
+
+def test_commit_subject_passes_a_good_pull_request_title(repo) -> None:
+    clone, _base, _bad, good = repo
+    tip = _commit(clone, "feat: add x")
+    run = _action(
+        clone, PR_BASE=good, PR_HEAD=tip, COMMIT_SUBJECT="true", PR_TITLE="fix: add y"
+    )
+    assert run.returncode == 0, run.stdout + run.stderr
+
+
+def test_commit_subject_refuses_a_bad_pull_request_title(repo) -> None:
+    """Good commits, bad title: the squash merge's subject would fail on main, so the pull request fails."""
+    clone, _base, _bad, good = repo
+    tip = _commit(clone, "feat: add x")
+    title = "Make each copy state its limits"
+    run = _action(
+        clone, PR_BASE=good, PR_HEAD=tip, COMMIT_SUBJECT="true", PR_TITLE=title
+    )
+    assert run.returncode == 1
+    assert f"pull request title: subject is not" in run.stdout
+    assert repr(title) in run.stdout
+    assert "squash merge uses the pull request title" in run.stdout
+
+
+def test_a_pull_request_title_is_read_as_data_not_shell(repo, tmp_path) -> None:
+    clone, _base, _bad, good = repo
+    tip = _commit(clone, "feat: add x")
+    marker = tmp_path / "ran"
+    title = f'fix: add $(touch {marker}) "`touch {marker}`"'
+    run = _action(
+        clone, PR_BASE=good, PR_HEAD=tip, COMMIT_SUBJECT="true", PR_TITLE=title
+    )
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert not marker.exists()
+
+
+def test_commit_subject_ignores_the_title_unless_asked(repo) -> None:
+    clone, _base, _bad, good = repo
+    tip = _commit(clone, "feat: add x")
+    run = _action(clone, PR_BASE=good, PR_HEAD=tip, PR_TITLE="Make it so")
+    assert run.returncode == 0, run.stdout + run.stderr
+
+
+def test_a_push_checks_no_title(repo) -> None:
+    """A push has no pull request title; a stray PR_TITLE is not judged."""
+    clone, _base, _bad, good = repo
+    tip = _commit(clone, "feat: add x")
+    run = _action(
+        clone,
+        EVENT="push",
+        PUSH_BEFORE=good,
+        PUSH_AFTER=tip,
+        COMMIT_SUBJECT="true",
+        PR_TITLE="Make it so",
+    )
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert "title" not in run.stdout
+
+
+def test_skip_commit_subject_also_skips_the_title(repo) -> None:
+    clone, _base, _bad, good = repo
+    tip = _commit(clone, "feat: add x")
+    run = _action(
+        clone,
+        PR_BASE=good,
+        PR_HEAD=tip,
+        COMMIT_SUBJECT="true",
+        SKIP_CHECKS="commit-subject",
+        PR_TITLE="Make it so",
+    )
+    assert run.returncode == 0, run.stdout + run.stderr
 
 
 SESSION = (
