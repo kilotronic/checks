@@ -19,7 +19,10 @@ It also checks **commit messages**, over the same commits in CI and as `commit-m
   `type!:` allowed, and a type from a list you can set (default `feat`, `fix`, `refactor`, `perf`, `test`,
   `docs`, `build`, `ci`, `chore`, `style`, `revert`). "added" or "adds" is refused; say "add". git's own
   `Merge …`, `Revert "…"` and `fixup!`/`squash!`/`amend!` subjects pass. `--require-body` also wants a paragraph
-  saying why.
+  saying why. On a pull request the Action also checks the **pull request's title** by the same rule, since a
+  squash merge uses the title as the commit subject: a bad title would pass on the pull request and then fail
+  on the default branch, where it can no longer be fixed. For a title edit to rerun the check, trigger on
+  `pull_request: types: [opened, edited, synchronize, reopened]` (the default types leave out `edited`).
 - **session-trailer** (always on): in a **public** repository, no `Claude-Session` trailer line in any commit,
   merge commits included, which links a private agent session. A private repository passes.
 
@@ -33,7 +36,9 @@ hooks**, which check this machine and each message before you commit, and a **CL
 ## Use as a GitHub Action (checks the commits)
 
 ```yaml
-on: [pull_request]
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened] # edited: rerun commit-subject when the title changes
 jobs:
   git-identity:
     runs-on: ubuntu-latest
@@ -73,7 +78,7 @@ Inputs:
 | `domains`        | empty (any)                  | Allowed email domains, separated by commas, spaces or newlines                                                                                                |
 | `commits`        | empty (this event's commits) | A git range such as `main..HEAD`, or `identity` to check the identity git would stamp on the runner (the v1 behavior)                                         |
 | `allow-bots`     | empty (the default bots)     | More bots whose own updates skip the check, such as your organization's agent App (`<app>[bot]`); `none` turns the default bots off (see below)               |
-| `commit-subject` | `false`                      | `true` also checks each commit's subject (see above)                                                                                                          |
+| `commit-subject` | `false`                      | `true` also checks each commit's subject, and a pull request's title (see above)                                                                              |
 | `commit-types`   | empty (the default list)     | The types `commit-subject` allows, separated by commas or spaces                                                                                              |
 | `skip`           | empty                        | Checks to skip, by id: only `commit-subject`. The author check and the session trailer check are the floor: naming one warns and it runs; an unknown id fails |
 | `token`          | `github.token`               | Used only with `allow-bots`, to ask GitHub which pull request a pushed commit merged                                                                          |

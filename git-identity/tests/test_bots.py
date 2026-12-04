@@ -339,6 +339,17 @@ def test_action_skips_the_author_check_for_the_bots_pull_request(repo) -> None:
     assert "dependabot's own update" in run.stdout
 
 
+def test_action_skips_the_pull_request_title_for_the_bots_pull_request(repo) -> None:
+    """The bot's own pull request skips every author and subject check, its title included."""
+    clone, base, commit = repo
+    head = commit(DEPENDABOT.email)
+    run = _action(
+        clone, base, head, COMMIT_SUBJECT="true", PR_TITLE="Bump left-pad to 1.3.0"
+    )
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert "dependabot's own update" in run.stdout
+
+
 def test_action_without_allow_bots_lets_the_default_bots_through(repo) -> None:
     clone, base, commit = repo
     head = commit(DEPENDABOT.email)

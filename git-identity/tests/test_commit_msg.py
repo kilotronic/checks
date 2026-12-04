@@ -149,6 +149,31 @@ def test_subject_over_a_range(repo):
     )  # a merge: skipped
 
 
+def test_subject_checks_a_pull_request_title(repo, capsys):
+    """A squash merge uses the pull request's title as the commit subject, so the title is judged too."""
+    _git(repo, "commit", "-q", "--allow-empty", "-m", "base")
+    base = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "commit", "-q", "--allow-empty", "-m", "feat: add x")
+    rng = ["--commits", f"{base}..HEAD"]
+    assert commit_msg.subject_main([*rng, "--title", "fix: refuse y"]) == 0
+    capsys.readouterr()
+    title = "Make each copy state its limits"
+    assert commit_msg.subject_main([*rng, "--title", title]) == 1
+    out = capsys.readouterr().out
+    assert "pull request title: subject is not `<type>: <imperative summary>`" in out
+    assert repr(title) in out
+    assert "a squash merge uses the pull request title as the commit subject" in out
+    assert commit_msg.subject_main(["--title", "wip: add z", "--types", "wip"]) == 0
+    # A bad commit fails whatever the title, and both findings show in one run.
+    _git(repo, "commit", "-q", "--allow-empty", "-m", "added y")
+    capsys.readouterr()
+    assert commit_msg.subject_main([*rng, "--title", "fix: refuse y"]) == 1
+    assert "pull request title" not in capsys.readouterr().out
+    assert commit_msg.subject_main([*rng, "--title", title]) == 1
+    out = capsys.readouterr().out
+    assert "subject is not `<type>" in out and "pull request title:" in out
+
+
 SESSION = f"feat: add x\n\n{T} https://example.test/s1\n"
 
 

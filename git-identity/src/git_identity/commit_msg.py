@@ -16,6 +16,8 @@ shared with kilotronic/lint). Refused only when the repository is known to be pu
 ``gh`` it passes with a note. It is a floor check (``public-no-leak``): the Action's ``skip`` can't skip it.
 
 As a hook each reads the message file git hands it; ``--commits A..B`` checks the commits there.
+``check-commit-subject --title TEXT`` also checks a pull request's title (the Action passes it on a pull
+request), since a squash merge uses the title as the commit subject.
 """
 
 from __future__ import annotations
@@ -271,16 +273,31 @@ def subject_main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--require-body", action="store_true", help="also require a body saying why"
     )
+    parser.add_argument(
+        "--title",
+        help="also check this pull request title: a squash merge uses it as the commit subject",
+    )
     args = parser.parse_args(argv)
     types = tuple(t for t in re.split(r"[,\s]+", args.types) if t)
+    messages = (
+        _messages(args)
+        if args.commits or args.message_file or args.title is None
+        else []
+    )
     bad = [
         (sha, p)
-        for sha, message in _messages(args)
+        for sha, message in messages
         if (p := subject_problem(message, types, require_body=args.require_body))
     ]
     for sha, p in bad:
         print(f"commit {sha}: {p}" if sha else p)
-    if bad:
+    title_bad = args.title is not None and subject_problem(args.title, types)
+    if title_bad:
+        print(
+            f"pull request title: {title_bad}\n"
+            "  a squash merge uses the pull request title as the commit subject: edit the title"
+        )
+    if bad or title_bad:
         print(
             "\nWrite the subject as `<type>: <imperative summary>`, e.g. `fix: refuse an empty subject`. "
             f"Types: {', '.join(types)}."

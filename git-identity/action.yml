@@ -35,7 +35,9 @@ inputs:
     default: ""
   commit-subject:
     description: >-
-      "true" also checks that each commit's subject reads `<type>: <imperative summary>` (the commit-subject rule).
+      "true" also checks that each commit's subject reads `<type>: <imperative summary>` (the commit-subject rule),
+      and on a pull request its title too, since a squash merge uses the title as the commit subject. For a title
+      edit to rerun the check, trigger on `pull_request: types: [opened, edited, synchronize, reopened]`.
       Default "false".
     required: false
     default: "false"
@@ -74,6 +76,7 @@ runs:
         DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         ALLOW_BOTS: ${{ inputs.allow-bots }}
         PR_USER: ${{ github.event.pull_request.user.login }}
+        PR_TITLE: ${{ github.event.pull_request.title }}
         HEAD_REF: ${{ github.head_ref }}
         ACTOR: ${{ github.actor }}
         GITHUB_TOKEN: ${{ inputs.token }}

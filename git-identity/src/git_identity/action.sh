@@ -125,7 +125,14 @@ bad=0
 "${check[@]}" --commits "$range" ${args[@]+"${args[@]}"} || bad=1
 msg=("python3" "$GITHUB_ACTION_PATH/src/git_identity/commit_msg.py")
 if [ "$subject" = true ]; then
-  "${msg[@]}" subject --commits "$range" ${COMMIT_TYPES:+--types "$COMMIT_TYPES"} || bad=1
+  # A squash merge uses the pull request's title as the commit subject, so judge the title here, where it can
+  # still be edited. PR_TITLE comes from the event through env, so it is only ever data; `--title=` keeps it one
+  # argument, since a title may start with `-`.
+  title=()
+  case "$EVENT" in
+    pull_request | pull_request_target) [ -n "${PR_TITLE:-}" ] && title=("--title=$PR_TITLE") ;;
+  esac
+  "${msg[@]}" subject --commits "$range" ${COMMIT_TYPES:+--types "$COMMIT_TYPES"} ${title[@]+"${title[@]}"} || bad=1
 fi
 KILOTRONIC_VISIBILITY="${VISIBILITY:-}" "${msg[@]}" trailer --commits "$range" || bad=1
 exit "$bad"
