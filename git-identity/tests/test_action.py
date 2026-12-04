@@ -405,7 +405,6 @@ def test_commit_subject_passes_good_subjects_and_reads_types(repo) -> None:
     )
 
 
-
 def test_commit_subject_passes_a_good_pull_request_title(repo) -> None:
     clone, _base, _bad, good = repo
     tip = _commit(clone, "feat: add x")
@@ -424,7 +423,7 @@ def test_commit_subject_refuses_a_bad_pull_request_title(repo) -> None:
         clone, PR_BASE=good, PR_HEAD=tip, COMMIT_SUBJECT="true", PR_TITLE=title
     )
     assert run.returncode == 1
-    assert f"pull request title: subject is not" in run.stdout
+    assert "pull request title: subject is not" in run.stdout
     assert repr(title) in run.stdout
     assert "squash merge uses the pull request title" in run.stdout
 
