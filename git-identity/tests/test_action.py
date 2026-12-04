@@ -414,13 +414,20 @@ def test_commit_subject_passes_a_good_pull_request_title(repo) -> None:
     assert run.returncode == 0, run.stdout + run.stderr
 
 
-def test_commit_subject_refuses_a_bad_pull_request_title(repo) -> None:
-    """Good commits, bad title: the squash merge's subject would fail on main, so the pull request fails."""
+@pytest.mark.parametrize("event", ["pull_request", "pull_request_target"])
+@pytest.mark.parametrize("title", ["Make each copy state its limits", "-wip", "--help"])
+def test_commit_subject_refuses_a_bad_pull_request_title(repo, event, title) -> None:
+    """Good commits, bad title: the squash merge's subject would fail on main, so the pull request fails.
+    A title that looks like an option is still read as the title."""
     clone, _base, _bad, good = repo
     tip = _commit(clone, "feat: add x")
-    title = "Make each copy state its limits"
     run = _action(
-        clone, PR_BASE=good, PR_HEAD=tip, COMMIT_SUBJECT="true", PR_TITLE=title
+        clone,
+        EVENT=event,
+        PR_BASE=good,
+        PR_HEAD=tip,
+        COMMIT_SUBJECT="true",
+        PR_TITLE=title,
     )
     assert run.returncode == 1
     assert "pull request title: subject is not" in run.stdout
