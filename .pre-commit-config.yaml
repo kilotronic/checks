@@ -4,7 +4,7 @@ default_install_hook_types: [pre-commit, commit-msg, pre-push]
 default_stages: [pre-commit]
 repos:
   - repo: https://github.com/kilotronic/checks
-    rev: 1bc3a9cd7c8875e77799faae6774f6f8eec50207 # frozen: v1.0.1
+    rev: 0263b80744d943598e8148bef2d4f0020714f63e # frozen: v1.2.0
     hooks:
       - id: data-leak-check # pre-commit: staged changes and the commit's identity
       - id: data-leak-check-commit-msg # commit-msg: the message
