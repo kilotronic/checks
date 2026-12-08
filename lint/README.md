@@ -192,7 +192,7 @@ The floor checks can't be skipped: naming `shellcheck`, `actionlint`, `pinned`, 
 
 ## Versions
 
-shellcheck 0.11.0, actionlint 1.7.12 and zizmor 1.32.0. A new version means new checksums in `src/lint.sh`. The bundle's
+shellcheck 0.12.0, actionlint 1.7.12 and zizmor 1.33.1. A new version means new checksums in `src/lint.sh`. The bundle's
 versions are in the repository's root `.pre-commit-hooks.yaml` and the table above.
 
 Released with the rest of kilotronic/checks: one `vX.Y.Z` tag for the repository, no moving tags. Pin the

@@ -216,18 +216,24 @@ jobs:
                                                                          # (and workflow-safety: no top-level permissions;
                                                                          # non-root: the Dockerfile has no USER)
           git add -A
+      - name: Install the pinned shellcheck and actionlint
+        id: tools
+        working-directory: scratch
+        run: bash ../action/lint/src/lint.sh install
       - name: shellcheck refuses
         id: shellcheck
         continue-on-error: true
         working-directory: scratch
-        run: |
-          bash ../action/lint/src/lint.sh install
-          LINT_BIN="$RUNNER_TEMP/kilotronic-lint-sc0.11.0-al1.7.12" bash ../action/lint/src/lint.sh shellcheck
+        env:
+          LINT_BIN: ${{ steps.tools.outputs.bin }}
+        run: bash ../action/lint/src/lint.sh shellcheck
       - name: actionlint refuses
         id: actionlint
         continue-on-error: true
         working-directory: scratch
-        run: LINT_BIN="$RUNNER_TEMP/kilotronic-lint-sc0.11.0-al1.7.12" bash ../action/lint/src/lint.sh actionlint
+        env:
+          LINT_BIN: ${{ steps.tools.outputs.bin }}
+        run: bash ../action/lint/src/lint.sh actionlint
       - name: pinned refuses
         id: pinned
         continue-on-error: true
@@ -568,7 +574,7 @@ jobs:
         run: |
           hooks="$GITHUB_WORKSPACE"
           cd "$(mktemp -d)" && git init -q
-          cp -r "$hooks/vendored-license-check/example/." . && git add -A
+          cp -R "$hooks/vendored-license-check/example/." . && git add -A
           prek try-repo "$hooks" vendored-license-check --all-files
           echo "x" > vendor/undeclared.js && git add -A
           if prek try-repo "$hooks" vendored-license-check --all-files; then

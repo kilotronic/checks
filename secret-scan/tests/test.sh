@@ -32,6 +32,7 @@ token() { echo "token = ghp_$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -
 # except in CI.
 ACTION="$(dirname "$SCAN")/../action.yml"
 TRUFFLEHOG_IMAGE="ghcr.io/trufflesecurity/trufflehog:$(awk '/trufflehog-version:/{f=1} f && /default:/{gsub(/[" ]/,"",$2); print $2; exit}' "$ACTION")"
+# shellcheck disable=SC2016 # ${{ inputs.trufflehog-args }} is the Action's text, matched literally
 TRUFFLEHOG_ARGS=$(sed -n 's/^ *extra_args: //p' "$ACTION" | sed 's/\${{ inputs.trufflehog-args }}/--no-verification/')
 if docker info >/dev/null 2>&1 && docker pull -q "$TRUFFLEHOG_IMAGE" >/dev/null; then
   docker=true
