@@ -154,9 +154,10 @@ git push -q origin main feature fresh merged v8 "$m1:refs/heads/nothing-new" "$m
 new() {
   local branch=$1 ref=$2
   shift 2
-  cd "$nb" && rm -rf "$nb/checkout"
-  git -c advice.detachedHead=false clone -q --depth 1 --branch "$branch" "file://$nb/remote.git" "$nb/checkout"
-  cd "$nb/checkout"
+  local checkout
+  checkout=$(mktemp -d "$nb/checkout.XXXXXX")
+  git -c advice.detachedHead=false clone -q --depth 1 --branch "$branch" "file://$nb/remote.git" "$checkout"
+  cd "$checkout"
   range EVENT=push PUSH_BEFORE="$zero" PUSH_AFTER="$(git rev-parse HEAD)" PUSH_REF="$ref" DEFAULT_BRANCH=main "$@"
 }
 new feature refs/heads/feature
