@@ -16,9 +16,9 @@
 # to be skipped.
 set -euo pipefail
 
-SHELLCHECK_VERSION=0.11.0
+SHELLCHECK_VERSION=0.12.0
 ACTIONLINT_VERSION=1.7.12
-ZIZMOR_VERSION=1.32.0
+ZIZMOR_VERSION=1.33.1
 
 out() { echo "$1=$2" >>"${GITHUB_OUTPUT:-/dev/stdout}"; }
 
@@ -35,19 +35,19 @@ install_tools() {
   local sc_os sc_arch sc_sum al_os al_arch al_sum
   case "$(uname -s)-$(uname -m)" in
     Linux-x86_64)
-      sc_os=linux sc_arch=x86_64 sc_sum=8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
+      sc_os=linux sc_arch=x86_64 sc_sum=28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754
       al_os=linux al_arch=amd64 al_sum=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
       ;;
     Linux-aarch64 | Linux-arm64)
-      sc_os=linux sc_arch=aarch64 sc_sum=12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588
+      sc_os=linux sc_arch=aarch64 sc_sum=ce1d8583a588c1065afc6808ee2d80746d463228323281e625300b3c5df35491
       al_os=linux al_arch=arm64 al_sum=325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6
       ;;
     Darwin-arm64)
-      sc_os=darwin sc_arch=aarch64 sc_sum=56affdd8de5527894dca6dc3d7e0a99a873b0f004d7aabc30ae407d3f48b0a79
+      sc_os=darwin sc_arch=aarch64 sc_sum=4ea9ce683eb2a3350fb87940161b0c2c15e5d98dff3f410860401c9c9664c11a
       al_os=darwin al_arch=arm64 al_sum=aba9ced2dee8d27fecca3dc7feb1a7f9a52caefa1eb46f3271ea66b6e0e6953f
       ;;
     Darwin-x86_64)
-      sc_os=darwin sc_arch=x86_64 sc_sum=3c89db4edcab7cf1c27bff178882e0f6f27f7afdf54e859fa041fca10febe4c6
+      sc_os=darwin sc_arch=x86_64 sc_sum=31b90f7479ff233e612e5a30b8120bd16194bc7453e9dfdbec40328ad791850a
       al_os=darwin al_arch=amd64 al_sum=5b44c3bc2255115c9b69e30efc0fecdf498fdb63c5d58e17084fd5f16324c644
       ;;
     *)
@@ -89,10 +89,10 @@ install_zizmor() {
   local target sum dir tmp
   ZIZMOR=""
   case "$(uname -s)-$(uname -m)" in
-    Linux-x86_64) target=x86_64-unknown-linux-gnu sum=bb110cc765eca9cd7efb2e284a956be5974c60027b0970f16397d86208a9957b ;;
-    Linux-aarch64 | Linux-arm64) target=aarch64-unknown-linux-gnu sum=cb152b207f815116d7fa1c1ee4614f61578803351395052908095e79adfd9fd0 ;;
-    Darwin-arm64) target=aarch64-apple-darwin sum=6efed18c4539a663fd3c851a2be9533fd8456c4e646d9416206da059154a0d3c ;;
-    Darwin-x86_64) target=x86_64-apple-darwin sum=6983143c719ada6845a69cc4dd2bacc215f971662fecd8bbd2678388e5ce5969 ;;
+    Linux-x86_64) target=x86_64-unknown-linux-gnu sum=3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43 ;;
+    Linux-aarch64 | Linux-arm64) target=aarch64-unknown-linux-gnu sum=aa487c792a7cbbe86e4f8dccd3b66de33b3b51813c090aaa0842d7ea08a3fc35 ;;
+    Darwin-arm64) target=aarch64-apple-darwin sum=68516d45723aac36e9c87c47d56e8418009fcb919c6ceb44514d85b9d0c1c011 ;;
+    Darwin-x86_64) target=x86_64-apple-darwin sum=8b609d38243c6dd6ddd29bf93d02d886eb507383fe4735b1cde73e66e4de4f29 ;;
     *)
       echo "::warning::lint: no zizmor build for $(uname -s) $(uname -m); zizmor (report-only) does not run"
       return 0
@@ -148,7 +148,8 @@ shell_files() {
     case "$f" in
       *.sh | *.bash) printf '%s\0' "$f" ;;
       */*.* | *.*) ;; # another extension: not a shell script
-      *) head -n1 "$f" 2>/dev/null | grep -qE '^#!.*[/ ](ba|da|k)?sh( |$)' && printf '%s\0' "$f" ;;
+      # A here-string, not a pipe: under pipefail, grep -q quitting early can fail head with SIGPIPE.
+      *) grep -qE '^#!.*[/ ](ba|da|k)?sh( |$)' <<<"$(head -n1 "$f" 2>/dev/null)" && printf '%s\0' "$f" ;;
     esac
   done
 }
