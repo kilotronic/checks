@@ -80,8 +80,11 @@ def test_all_three_stages_from_a_config(runner: str, tmp_path: Path, home: Path,
     )
     install = run([runner, "install"], target, r.env)
     assert install.returncode == 0, install.stdout + install.stderr
+    # A hook script in .git/hooks, or (prek 0.6.1 on git 2.54+) a hook.<name>.event entry in the repository's
+    # config. The commits and pushes below prove each one runs.
+    events = r.git("config", "--local", "--get-regexp", r"^hook\..*\.event$", check=False).split()[1::2]
     for hook in ("pre-commit", "commit-msg", "pre-push"):
-        assert (target / ".git" / "hooks" / hook).exists(), hook
+        assert (target / ".git" / "hooks" / hook).exists() or hook in events, hook
 
     def commit(message: str) -> subprocess.CompletedProcess[str]:
         r.git("add", "-A")
