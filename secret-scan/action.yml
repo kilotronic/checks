@@ -26,9 +26,9 @@ inputs:
     required: false
     default: "--results=verified"
   trufflehog-version:
-    description: Trufflehog image tag (pinned; "latest" is not recommended). 3.99.9 or later.
+    description: Trufflehog image tag (pinned; "latest" is not recommended). 3.100.1 or later.
     required: false
-    default: "3.99.9"
+    default: "3.100.1"
 
 outputs:
   range:
@@ -67,7 +67,7 @@ runs:
       id: trufflehog
       if: inputs.trufflehog == 'true' && steps.range.outputs.skip != 'true'
       continue-on-error: true
-      uses: trufflesecurity/trufflehog@3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # v3.99.9
+      uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
       with:
         base: ${{ steps.range.outputs.base }}
         head: ${{ steps.range.outputs.head }}
