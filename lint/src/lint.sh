@@ -143,13 +143,18 @@ for pattern in ${EXCLUDE:-}; do EXCLUDE_GLOBS+=(":(exclude,glob)$pattern"); done
 
 # Tracked shell scripts: *.sh, *.bash, or an extension-less file whose first line is a sh/bash shebang.
 shell_files() {
+  local first shebang='^#!.*[/ ](ba|da|k)?sh( |$)'
   git ls-files -z -- . ${EXCLUDE_GLOBS[@]+"${EXCLUDE_GLOBS[@]}"} | while IFS= read -r -d '' f; do
     [ -f "$f" ] || continue
     case "$f" in
       *.sh | *.bash) printf '%s\0' "$f" ;;
       */*.* | *.*) ;; # another extension: not a shell script
-      # A here-string, not a pipe: under pipefail, grep -q quitting early can fail head with SIGPIPE.
-      *) grep -qE '^#!.*[/ ](ba|da|k)?sh( |$)' <<<"$(head -n1 "$f" 2>/dev/null)" && printf '%s\0' "$f" ;;
+      *)
+        # The first line by read, not head | grep (shellcheck SC2337 under pipefail) or $(head) (bash warns about a
+        # binary's null bytes). The pattern sits in a variable, as bash 3.2's =~ needs.
+        IFS= read -r first <"$f" 2>/dev/null || true
+        [[ $first =~ $shebang ]] && printf '%s\0' "$f"
+        ;;
     esac
   done
 }

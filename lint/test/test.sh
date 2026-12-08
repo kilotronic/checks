@@ -85,6 +85,12 @@ expect "shellcheck refuses an extension-less file in a directory" 1 lint shellch
 repo tool "#!/usr/bin/env python3
 $bad_sh"
 expect "shellcheck skips a file with another shebang" 0 lint shellcheck
+repo own.sh "$good_sh"
+printf '\0\1\2binary\0\n' >blob && git add blob
+expect "shellcheck skips an extension-less binary" 0 lint shellcheck
+if grep -q "null byte" "$tmp/log"; then fail "shellcheck reads a binary's first line without a warning"; else
+  pass "shellcheck reads a binary's first line without a warning"
+fi
 repo a.sh "$bad_sh"
 rm a.sh && printf '%s\n' "$bad_sh" >untracked.sh
 expect "shellcheck skips untracked files" 0 lint shellcheck
