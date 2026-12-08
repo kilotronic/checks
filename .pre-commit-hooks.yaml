@@ -77,14 +77,14 @@
   name: ruff format (Python)
   entry: ruff format --force-exclude
   language: python
-  additional_dependencies: [ruff==0.17.4]
+  additional_dependencies: [ruff==0.17.6]
   types_or: [python, pyi, jupyter]
   require_serial: true
 - id: prettier
   name: prettier (JS, TS, CSS, Markdown, JSON, YAML)
   entry: prettier --write --ignore-unknown --no-error-on-unmatched-pattern --log-level=warn
   language: node
-  additional_dependencies: [prettier@3.9.10]
+  additional_dependencies: [prettier@3.10.2]
   types_or: [javascript, jsx, ts, tsx, css, scss, less, markdown, json, yaml]
   files: ^(?!(.*/)?(package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock)$)
   require_serial: true
@@ -92,7 +92,7 @@
   name: shfmt (shell scripts)
   entry: kilotronic-shfmt
   language: python
-  additional_dependencies: [shfmt-py==4.2.0]
+  additional_dependencies: [shfmt-py==4.3.0]
   types: [shell]
   exclude_types: [zsh]
 - id: taplo-format
@@ -107,14 +107,14 @@
   name: ruff check (Python)
   entry: ruff check --fix --exit-non-zero-on-fix --force-exclude
   language: python
-  additional_dependencies: [ruff==0.17.4]
+  additional_dependencies: [ruff==0.17.6]
   types_or: [python, pyi, jupyter]
   require_serial: true
 - id: markdownlint
   name: markdownlint (Markdown)
   entry: kilotronic-markdownlint
   language: node
-  additional_dependencies: [markdownlint-cli2@0.24.0]
+  additional_dependencies: [markdownlint-cli2@0.24.2]
   types: [markdown]
 - id: yamllint
   name: yamllint (YAML)

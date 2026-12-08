@@ -1,0 +1,5 @@
+# The Python tools CI installs, pinned. One file so every job runs the same versions and Renovate updates them.
+pre-commit==4.7.0
+prek==0.6.1
+pytest==9.2.0
+ruff==0.17.6
