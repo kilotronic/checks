@@ -16,6 +16,42 @@
       "depNameTemplate": "trufflesecurity/trufflehog",
       "datasourceTemplate": "github-tags",
       "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "The hooks' tool versions in .pre-commit-hooks.yaml (Python packages); no built-in manager reads additional_dependencies there.",
+      "managerFilePatterns": [".pre-commit-hooks.yaml"],
+      "matchStrings": [
+        "additional_dependencies: \\[\"?(?<depName>[\\w-]+)(?:\\[\\w+\\])?==(?<currentValue>\\d[\\w.]*)"
+      ],
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "customType": "regex",
+      "description": "The hooks' tool versions in .pre-commit-hooks.yaml (npm packages).",
+      "managerFilePatterns": [".pre-commit-hooks.yaml"],
+      "matchStrings": [
+        "additional_dependencies: \\[(?<depName>[\\w-]+)@(?<currentValue>\\d[\\w.]*)\\]"
+      ],
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "lint/README.md's table repeats the hooks' versions (tests/test_layout.py checks they agree), so it moves in the same update.",
+      "managerFilePatterns": ["lint/README.md"],
+      "matchStrings": [
+        "\\| (?<depName>ruff|shfmt-py|taplo|yamllint|codespell|pre-commit-hooks) (?<currentValue>\\d[\\w.]*) +\\|"
+      ],
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "customType": "regex",
+      "description": "lint/README.md's table, npm packages.",
+      "managerFilePatterns": ["lint/README.md"],
+      "matchStrings": [
+        "\\| (?<depName>prettier|markdownlint-cli2) (?<currentValue>\\d[\\w.]*) +\\|"
+      ],
+      "datasourceTemplate": "npm"
     }
   ],
   "packageRules": [

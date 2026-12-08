@@ -78,7 +78,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: pipx run prek==0.5.11 run --all-files --show-diff-on-failure
+      - run: pip install -r .github/ci-requirements.txt
+      - run: prek run --all-files --show-diff-on-failure
 
   # The layout: one folder per tool, one hook manifest with unique ids, one package for the Python hooks.
   layout:
@@ -90,7 +91,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install pytest==8.4.2
+      - run: pip install -r .github/ci-requirements.txt
       - run: python -m pytest -q tests
 
   # ---------------------------------------------------------------------------------------------------------------
@@ -115,7 +116,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -e ".[dev]" prek==0.5.11 pre-commit
+      - run: pip install -e ".[dev]" -r ../.github/ci-requirements.txt
       - run: ruff check .
       - run: pytest -q -rs
 
@@ -136,11 +137,12 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
+          version: "0.13.13"
           python-version: ${{ matrix.python-version }}
       # The planted vitest, jest and node:test examples run under these.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version-file: .node-version
       - run: npm ci --ignore-scripts --prefix tests/js
       - run: uv sync --frozen
       - run: uv run ruff check .
@@ -166,7 +168,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: pip install prek==0.5.11 pytest==8.4.2
+      - run: pip install -r .github/ci-requirements.txt
       - run: bash lint/test/bundle.sh
       - run: python -m pytest -q test/test_csv_lint.py
         working-directory: lint
@@ -500,7 +502,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: pip install prek==0.5.11
+      - run: pip install -r .github/ci-requirements.txt
       - name: lint's shellcheck, actionlint and pinned
         run: |
           hooks="$GITHUB_WORKSPACE"
@@ -587,10 +589,11 @@ jobs:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
+          version: "0.13.13"
           python-version: "3.14"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version-file: .node-version
       - run: npm ci --ignore-scripts --prefix red-on-logic/tests/js
       # red-on-logic's own tests run in its folder's environment; every other tool's, in one at the root
       # (pytest uses the nearest .venv: the test's folder, then the root).
@@ -598,7 +601,7 @@ jobs:
         working-directory: red-on-logic
       - run: |
           uv venv -q .venv
-          uv pip install -q --python .venv pytest==8.4.2 -e ./lint -e ./git-identity -e ./data-leak-check \
+          uv pip install -q --python .venv -r .github/ci-requirements.txt -e ./lint -e ./git-identity -e ./data-leak-check \
             -e ./vendored-license-check
       - uses: ./red-on-logic
 

@@ -99,3 +99,18 @@ def test_no_action_writes_an_input_into_a_run_script() -> None:
                 stripped.startswith("run:") or not re.match(r"[\w-]+: ", stripped)
             ):
                 raise AssertionError(f"{tool}/action.yml:{n}: {stripped}")
+
+
+def test_lint_readme_states_the_versions_the_hooks_pin() -> None:
+    # Renovate updates the manifest's pins; the README's table must follow, or it tells callers the wrong version.
+    pins = dict(re.findall(r"([\w.-]+)(?:\[\w+\])?(?:==|@)(\d[\w.]*)", MANIFEST))
+    table = re.findall(
+        r"^\|[^|]+\| ([\w.-]+) (\d[\w.]*) +\|",
+        (ROOT / "lint" / "README.md").read_text(),
+        re.MULTILINE,
+    )
+    assert table, "no versions found in lint/README.md's table"
+    for name, version in table:
+        assert pins.get(name) == version, (
+            f"lint/README.md says {name} {version}; the manifest pins {pins.get(name)}"
+        )
