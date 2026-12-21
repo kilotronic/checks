@@ -84,7 +84,7 @@
   name: prettier (JS, TS, CSS, Markdown, JSON, YAML)
   entry: prettier --write --ignore-unknown --no-error-on-unmatched-pattern --log-level=warn
   language: node
-  additional_dependencies: [prettier@3.10.2]
+  additional_dependencies: [prettier@3.10.3]
   types_or: [javascript, jsx, ts, tsx, css, scss, less, markdown, json, yaml]
   files: ^(?!(.*/)?(package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock)$)
   require_serial: true
