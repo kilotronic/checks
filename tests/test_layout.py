@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import runpy
 import tomllib
 from pathlib import Path
 
@@ -14,6 +15,7 @@ TOOLS = [
     "secret-scan",
     "data-leak-check",
     "vendored-license-check",
+    "dependency-license-check",
     "red-on-logic",
 ]
 MANIFEST = (ROOT / ".pre-commit-hooks.yaml").read_text()
@@ -43,7 +45,7 @@ def test_each_tool_is_a_folder_with_its_action() -> None:
 
 def test_hook_ids_are_unique() -> None:
     ids = [h["id"] for h in hooks()]
-    assert len(ids) == 32
+    assert len(ids) == 33
     assert len(ids) == len(set(ids))
 
 
@@ -114,3 +116,26 @@ def test_lint_readme_states_the_versions_the_hooks_pin() -> None:
         assert pins.get(name) == version, (
             f"lint/README.md says {name} {version}; the manifest pins {pins.get(name)}"
         )
+
+
+def module(tool: str) -> dict:
+    """A tool's check.py as a dict of its names, without installing the tool."""
+    path = ROOT / tool / "src" / tool.replace("-", "_") / "check.py"
+    return runpy.run_path(str(path), run_name=f"{tool}-check")
+
+
+def test_a_license_allowed_for_a_vendored_file_is_allowed_for_a_dependency() -> None:
+    vendored = module("vendored-license-check")["DEFAULT_ALLOWED_LICENSES"]
+    assert set(vendored) <= module("dependency-license-check")["ALLOWED"]
+
+
+def test_the_dependency_license_hook_runs_for_every_lock_file_the_check_knows() -> None:
+    check = module("dependency-license-check")
+    files = next(
+        h["files"] for h in hooks() if h["id"] == "dependency-license-check"
+    ).strip("'")
+    patterned = {p.replace("*", "x") for p in check["UNREAD_PATTERNS"]}
+    for name in {*check["READERS"], *check["UNREAD"], *patterned}:
+        assert re.search(files, name) and re.search(files, f"sub/{name}"), name
+    assert re.search(files, check["EXCEPTIONS"])
+    assert not re.search(files, "docs/uv.lock.md")
