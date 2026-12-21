@@ -97,14 +97,20 @@ jobs:
   # ---------------------------------------------------------------------------------------------------------------
   # Each tool's own tests, from its folder.
 
-  # git-identity, data-leak-check and vendored-license-check: ruff and the unit tests. data-leak-check's
+  # git-identity, data-leak-check, vendored-license-check and dependency-license-check: ruff and the unit tests. data-leak-check's
   # end-to-end hook tests need prek and pre-commit; without them they skip.
   python-tests:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        tool: [git-identity, data-leak-check, vendored-license-check]
+        tool:
+          [
+            git-identity,
+            data-leak-check,
+            vendored-license-check,
+            dependency-license-check,
+          ]
         python-version: ["3.11", "3.12", "3.13"]
     defaults:
       run:
@@ -494,6 +500,27 @@ jobs:
         with:
           root-dir: vendored-license-check/example
 
+  # This repository's own lock files are all allowed; one with a GPL package is refused.
+  dependency-license-check-dogfood:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./dependency-license-check
+      - name: Add a lock file with a GPL package
+        run: |
+          mkdir planted
+          printf '{"packages":{"node_modules/x":{"version":"1.0.0","license":"GPL-3.0-only"}}}' > planted/package-lock.json
+          git add planted
+      - uses: ./dependency-license-check
+        id: planted
+        continue-on-error: true
+      - name: The check must refuse it
+        env:
+          PLANTED: ${{ steps.planted.outcome }}
+        run: test "$PLANTED" = failure
+
   # ---------------------------------------------------------------------------------------------------------------
   # The hooks, through prek try-repo on this checkout: a clean sample passes, each check refuses its finding.
 
@@ -580,6 +607,16 @@ jobs:
           if prek try-repo "$hooks" vendored-license-check --all-files; then
             echo "::error::the undeclared file was not refused"; exit 1
           fi
+      - name: dependency-license-check with an allowed and a GPL package
+        run: |
+          hooks="$GITHUB_WORKSPACE"
+          cd "$(mktemp -d)" && git init -q
+          printf '{"packages":{"node_modules/x":{"version":"1.0.0","license":"MIT"}}}' > package-lock.json && git add -A
+          prek try-repo "$hooks" dependency-license-check
+          sed -i 's/MIT/GPL-3.0-only/' package-lock.json && git add -A
+          if prek try-repo "$hooks" dependency-license-check; then
+            echo "::error::the GPL package was not refused"; exit 1
+          fi
 
   # ---------------------------------------------------------------------------------------------------------------
   # red-on-logic on this repository's own pull requests: their new tests must fail on the base's code. Not part of
@@ -608,7 +645,7 @@ jobs:
       - run: |
           uv venv -q .venv
           uv pip install -q --python .venv -r .github/ci-requirements.txt -e ./lint -e ./git-identity -e ./data-leak-check \
-            -e ./vendored-license-check
+            -e ./vendored-license-check -e ./dependency-license-check
       - uses: ./red-on-logic
 
   ci:
@@ -636,6 +673,7 @@ jobs:
         secret-scan-trufflehog,
         data-leak-check-dogfood,
         vendored-license-check-dogfood,
+        dependency-license-check-dogfood,
         prek-hooks,
       ]
     if: always()

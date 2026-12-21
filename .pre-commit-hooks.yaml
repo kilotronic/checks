@@ -267,6 +267,18 @@
   always_run: true
   pass_filenames: false
 
+# === dependency-license-check
+- id: dependency-license-check
+  name: Dependency license compliance
+  description: Refuse a locked dependency whose license is not on the allowed list and has no written exception.
+  entry: dependency-license-check
+  language: python
+  pass_filenames: false
+  stages: [pre-commit, pre-merge-commit, manual]
+  # It reads every lock file itself; this only says when it runs. The kinds it can't read are here too, so adding
+  # one fails at the commit.
+  files: '(^|/)(\.terraform\.lock\.hcl|bun\.lock|bun\.lockb|Cargo\.lock|composer\.lock|deno\.lock|Gemfile\.lock|go\.sum|npm-shrinkwrap\.json|package-lock\.json|Package\.resolved|pdm\.lock|Pipfile\.lock|pnpm-lock\.yaml|poetry\.lock|pylock\.toml|renv\.lock|uv\.lock|yarn\.lock)$|^license-exceptions\.toml$'
+
 # === vendored-license-check
 - id: vendored-license-check
   name: Vendored asset license compliance

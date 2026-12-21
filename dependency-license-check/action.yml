@@ -1,0 +1,25 @@
+name: Dependency License Check
+description: >-
+  Reads every lock file in the repository, lists each dependency with its license, and fails on a license that is
+  not on the allowed list and has no written exception.
+branding:
+  icon: shield
+  color: green
+
+runs:
+  using: composite
+  steps:
+    # Needs Python 3.11 or newer, which GitHub's own runners have.
+    - name: Check every locked dependency's license
+      shell: bash
+      run: |
+        python3 -I "$GITHUB_ACTION_PATH/src/dependency_license_check/check.py" "$GITHUB_WORKSPACE" \
+          --inventory "$RUNNER_TEMP/open-source-licenses.csv"
+    - name: Keep the inventory with this run
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: open-source-licenses
+        path: ${{ runner.temp }}/open-source-licenses.csv
+        if-no-files-found: ignore
+        overwrite: true
