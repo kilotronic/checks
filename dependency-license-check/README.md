@@ -15,7 +15,7 @@ It reads the lock files git tracks, packages used only for development and testi
 
 The lock files of other package managers it knows of (`UNREAD` in
 [`check.py`](src/dependency_license_check/check.py)) fail instead of being skipped. Only Python 3.11 or newer is needed; no
-package is installed. The names of public Python packages are sent to deps.dev and PyPI.
+package is installed. The names and versions of public Python packages are sent to deps.dev and PyPI.
 
 [vendored-license-check](../vendored-license-check/README.md) covers what no lock file names: third-party files
 copied into the repository.
@@ -62,10 +62,9 @@ needs any more is reported as a warning. `ours` comes before the first `[[packag
 
 - **"... is not an allowed license"**: use another package. If there is none, and a person agrees, add an exception
   with the reason.
-- **"no license found"**: read the package's own license file and add it to
-  the checked repository's `[[known]]`, saying where you read it. A PyPI, npm or CRAN package that many
-  repositories meet can go in [`known-licenses.toml`](src/dependency_license_check/known-licenses.toml) here. For a
-  package from a private
+- **"no license found"**: read the package's own license file and add it to the checked repository's `[[known]]`,
+  saying where you read it. A PyPI, npm or CRAN package that many repositories meet can go in
+  [`known-licenses.toml`](src/dependency_license_check/known-licenses.toml) here. For a package from a private
   registry, write an exception. A Python release a few hours old may not be listed yet: run the job again later.
 - **"did not answer"**: deps.dev or PyPI was down. Run the job again.
 

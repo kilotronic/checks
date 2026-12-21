@@ -91,6 +91,10 @@ class Expressions(unittest.TestCase):
             "MIT ISC",
             "",
             "SEE LICENSE IN LICENSE.md",
+            "MIT WITH Commons-Clause",
+            "MIT WITH AND",
+            "Apache-2.0 WITH )",
+            "MIT WITH",
             "GPL-3.0-only AND MIT OR AGPL-3.0-only",
         ):
             self.assertFalse(c.allowed(text), text)
@@ -475,6 +479,62 @@ class Repository(unittest.TestCase):
             "package-lock.json", json.dumps({"packages": {"node_modules/x": entry}})
         )
         self.assertNotIn("\n::notice", self.run_check()[1])
+
+    def test_an_exception_does_not_stand_in_for_a_public_packages_license(self):
+        # Otherwise a new version whose license nobody can find would pass under the old one.
+        self.add("uv.lock", UV.replace('"httpx"', '"unknown"'))
+        both = exception("PyPI", "psycopg", "LGPL-3.0-only")
+        self.add(c.EXCEPTIONS, OURS + both + exception("PyPI", "unknown", "MIT"))
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("unknown 0.28.1 (uv.lock): no license found", out)
+
+    def test_a_known_license_is_only_for_the_public_package_of_that_name(self):
+        npm = {"version": "1.0.0", "resolved": "https://npm.example.com/x.tgz"}
+        self.add("package-lock.json", json.dumps({"packages": {"node_modules/x": npm}}))
+        lock = json.loads(renv(y="file LICENSE"))
+        lock["Packages"]["y"]["RemoteUrl"] = "https://git.example.com/someone/y"
+        self.add("renv.lock", json.dumps(lock))
+        self.add(c.EXCEPTIONS, known("npm", "x", "MIT") + known("CRAN", "y", "MIT"))
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("2 refused", out)
+
+    def test_a_swift_lock_file_with_nothing_in_it_fails(self):
+        self.add("Package.resolved", json.dumps({"pins": [], "version": 3}))
+        code, out = self.run_check()
+        self.assertEqual(code, 2)
+        self.assertIn("no packages found in it", out)
+
+    def test_our_own_wheel_is_not_a_third_partys(self):
+        address = "https://github.com/our-org/x/releases/download/v1/x.whl"
+        self.add(
+            "uv.lock",
+            UV
+            + f'''[[package]]
+name = "x"
+version = "1"
+source = {{ url = "{address}" }}
+''',
+        )
+        self.add(c.EXCEPTIONS, OURS + exception("PyPI", "psycopg", "LGPL-3.0-only"))
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_an_exceptions_name_cannot_write_an_annotation(self):
+        self.add("package-lock.json", NPM)
+        self.add(c.EXCEPTIONS, exception("npm", "x\\n::error::planted", "GPL-3.0-only"))
+        code, out = self.run_check()
+        self.assertEqual(code, 0)
+        self.assertNotIn("\n::error", out)
+
+    def test_a_table_typed_as_one_package_is_named(self):
+        self.add("package-lock.json", NPM)
+        one = exception("npm", "x", "GPL-3.0-only").replace("[[package]]", "[package]")
+        self.add(c.EXCEPTIONS, one)
+        code, out = self.run_check()
+        self.assertEqual(code, 2)
+        self.assertIn("write [[package]]", out)
 
 
 class Ours(unittest.TestCase):

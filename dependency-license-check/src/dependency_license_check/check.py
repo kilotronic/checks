@@ -65,6 +65,8 @@ ALLOWED = {
     "Zlib",
     "ZPL-2.1",
 }
+# What may follow WITH after one of them: SPDX exceptions, which only add permission. Other words can add a restriction.
+ALLOWED_WITH = {"llvm-exception", "swift-exception"}
 ALLOWED_IDS = {name.lower() for name in ALLOWED}  # SPDX ids ignore case
 
 # Lock files it has no reader for: found, they fail, so a new one is never skipped unseen.
@@ -154,7 +156,11 @@ def allowed(expression: str) -> bool:
             at += 1
             return result
         if at < len(tokens) and tokens[at].upper() == "WITH":
-            at += 2  # an exception only ever adds permission, so the license itself decides
+            if at + 1 >= len(tokens) or tokens[at + 1] in {"(", ")"}:
+                raise ValueError(expression)
+            at += 2
+            if tokens[at - 1].lower() not in ALLOWED_WITH:
+                return False
         return token.lower() in ALLOWED_IDS
 
     try:
@@ -213,8 +219,9 @@ def read_uv(text: str, lock: str, ours: list[str]) -> list[Package]:
     found = []
     for entry in entries_in(tomllib.loads(text), "package", lock):
         source = entry.get("source", {})
+        address = source.get("git") or source.get("url", "")
         if {"virtual", "editable", "directory"} & source.keys() or is_ours(
-            source.get("git", ""), ours
+            address, ours
         ):
             continue  # our own code
         # Only PyPI's packages can be looked up by name: elsewhere the same name can be another package.
@@ -226,9 +233,7 @@ def read_uv(text: str, lock: str, ours: list[str]) -> list[Package]:
                 entry.get("version", ""),
                 lock,
                 source="" if public else "not public",
-                url=f"https://pypi.org/project/{entry['name']}/"
-                if public
-                else source.get("git", ""),
+                url=f"https://pypi.org/project/{entry['name']}/" if public else address,
             )
         )
     return found
@@ -250,10 +255,9 @@ def read_npm(text: str, lock: str, ours: list[str]) -> list[Package]:
         stated = stated if isinstance(stated, str) else ""
         public = not resolved or resolved.startswith("https://registry.npmjs.org/")
         url = f"https://www.npmjs.com/package/{name}" if public else resolved
+        source = "lock file" if stated or public else "not public"
         found.append(
-            Package(
-                "npm", name, entry.get("version", ""), lock, stated, "lock file", url
-            )
+            Package("npm", name, entry.get("version", ""), lock, stated, source, url)
         )
     return found
 
@@ -267,14 +271,15 @@ def read_renv(text: str, lock: str, ours: list[str]) -> list[Package]:
             remote = f"https://{host}/{entry['RemoteUsername']}/{entry['RemoteRepo']}"
         if is_ours(remote, ours):
             continue
+        stated = from_r(entry.get("License", ""))
         found.append(
             Package(
                 "CRAN",
                 name,
                 entry["Version"],
                 lock,
-                from_r(entry.get("License", "")),
-                "lock file",
+                stated,
+                "lock file" if stated or not remote else "not public",
                 remote or f"https://cran.r-project.org/package={name}",
             )
         )
@@ -305,7 +310,7 @@ def read_swift(text: str, lock: str, ours: list[str]) -> list[Package]:
             f"{lock}: an old Package.resolved; make it again with Swift 5.6 or newer"
         )
     found = []
-    for pin in data["pins"]:
+    for pin in entries_in(data, "pins", lock):
         url, state = pin.get("location", ""), pin["state"]
         if is_ours(url, ours):
             continue
@@ -354,7 +359,9 @@ def read_locks(root: Path, ours: list[str]) -> tuple[list[Package], int]:
         raise Problem("no lock file found")
     packages = []
     for lock in locks:
-        packages += READERS[Path(lock).name]((root / lock).read_text(), lock, ours)
+        packages += READERS[Path(lock).name](
+            (root / lock).read_text("utf-8"), lock, ours
+        )
     return packages, len(locks)
 
 
@@ -408,12 +415,14 @@ def look_up(package: Package) -> tuple[str, str]:
 
 
 def read_toml(path: Path) -> dict:
-    return tomllib.loads(path.read_text()) if path.is_file() else {}
+    return tomllib.loads(path.read_text("utf-8")) if path.is_file() else {}
 
 
 def read_entries(path: Path, table: str, needs: str) -> list[dict]:
     """The [[table]] entries of a TOML file, each with the fields it needs."""
     entries = read_toml(path).get(table, [])
+    if not isinstance(entries, list):
+        raise Problem(f"{path.name}: write [[{table}]], not [{table}]")
     for entry in entries:
         missing = [
             f
@@ -478,7 +487,7 @@ def check(
         if not package.license and stated and package.source != "not public":
             package.license, package.source = stated, "known license"
         elif (
-            not package.license and exact
+            not package.license and exact and package.source == "not public"
         ):  # a pattern can't know what each package it covers says
             package.license, package.source = exact["license"], EXCEPTIONS
         exception = next((e for e in mine if e["license"] == package.license), None)
@@ -503,7 +512,7 @@ def check(
 
 
 def write_inventory(packages: list[Package], path: Path) -> None:
-    with path.open("w", newline="") as out:
+    with path.open("w", newline="", encoding="utf-8") as out:
         rows = csv.writer(out, lineterminator="\n")
         rows.writerow(
             [
@@ -575,7 +584,7 @@ def main(argv: list[str] | None = None) -> int:
         if not needed:
             name = f"{entry['name']} ({entry['ecosystem']}, {entry['license']})"
             print(
-                f"::warning title={TOOL}::{EXCEPTIONS}: {name} needs no exception now; remove it"
+                f"::warning title={TOOL}::{EXCEPTIONS}: {one_line(name)} needs no exception now; remove it"
             )
     refused = [one_line(line) for line in refused]
     for line in refused:
@@ -594,7 +603,7 @@ def main(argv: list[str] | None = None) -> int:
             " (github.com/kilotronic/checks, dependency-license-check/README.md)."
         )
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
-        with open(summary, "a") as out:
+        with open(summary, "a", encoding="utf-8") as out:
             out.write(
                 f"**Licenses:** {counts}: {verdict}\n\n"
                 + "".join(f"- {line}\n" for line in refused)
