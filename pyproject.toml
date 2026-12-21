@@ -7,7 +7,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "kilotronic-checks"
-version = "1.2.0"
+version = "1.3.0"
 description = "The commands behind kilotronic/checks' pre-commit and prek hooks."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -31,6 +31,8 @@ check-session-trailer = "git_identity.commit_msg:trailer_main"
 data-leak-check = "data_leak_check.check:main"
 # vendored-license-check
 vendored-license-check = "vendored_license_check.check:main"
+# dependency-license-check
+dependency-license-check = "dependency_license_check.check:main"
 
 [project.urls]
 Homepage = "https://github.com/kilotronic/checks"
@@ -42,6 +44,7 @@ packages = [
   "git-identity/src/git_identity",
   "data-leak-check/src/data_leak_check",
   "vendored-license-check/src/vendored_license_check",
+  "dependency-license-check/src/dependency_license_check",
 ]
 
 [tool.hatch.build.targets.sdist]
@@ -50,6 +53,7 @@ only-include = [
   "git-identity/src/git_identity",
   "data-leak-check/src/data_leak_check",
   "vendored-license-check/src/vendored_license_check",
+  "dependency-license-check/src/dependency_license_check",
   "README.md",
   "LICENSE",
 ]

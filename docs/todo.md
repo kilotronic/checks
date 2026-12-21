@@ -11,12 +11,12 @@ soon as the bot check passes, before it reaches the session-line check, so a squ
 the bot check decides. Test first: a bot-authored squash commit carrying the line, in a public repository, is
 refused.
 
-## The hooks install on Python 3.9 but three tools need 3.11
+## The hooks install on Python 3.9 but four tools need 3.11
 
-The root `pyproject.toml` says `requires-python = ">=3.9"`, but git-identity, data-leak-check and
-vendored-license-check need Python 3.11 (vendored-license-check imports `tomllib`). On 3.9 or 3.10 the hooks
-install without complaint and then crash at every commit. Raise the floor to 3.11, or make the three tools run on
-the older versions.
+The root `pyproject.toml` says `requires-python = ">=3.9"`, but git-identity, data-leak-check,
+vendored-license-check and dependency-license-check need Python 3.11 (the license checks import `tomllib`). On 3.9
+or 3.10 the hooks install without complaint and then crash at every commit. Raise the floor to 3.11, or make the four
+tools run on the older versions.
 
 ## red-on-logic passes an empty diff, and `.github/` wins over code-paths
 

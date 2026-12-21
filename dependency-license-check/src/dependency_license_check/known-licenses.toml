@@ -1,0 +1,88 @@
+# The license of packages that publish no clear one, read from the package's own license file.
+# This only says what the license is; whether it is allowed is still the list's decision (check.py).
+# Only PyPI, npm and CRAN packages that many repositories meet. The rest go under [[known]] in the checked repository's
+# license-exceptions.toml.
+
+[[package]]
+ecosystem = "PyPI"
+name = "axe-playwright-python"
+license = "MIT AND MPL-2.0"
+evidence = "LICENSE in the 0.1.7 wheel, which bundles axe-core (MPL-2.0)"
+
+[[package]]
+ecosystem = "PyPI"
+name = "colorama"
+license = "BSD-3-Clause"
+evidence = "LICENSE.txt in the 0.4.6 wheel"
+
+[[package]]
+ecosystem = "PyPI"
+name = "flask-sqlalchemy"
+license = "BSD-3-Clause"
+evidence = "LICENSE.rst in the 3.1.1 wheel"
+
+[[package]]
+ecosystem = "PyPI"
+name = "itsdangerous"
+license = "BSD-3-Clause"
+evidence = "LICENSE.txt in the 2.2.0 wheel"
+
+[[package]]
+ecosystem = "PyPI"
+name = "jinja2"
+license = "BSD-3-Clause"
+evidence = "LICENSE.txt in the 3.1.6 wheel"
+
+[[package]]
+ecosystem = "PyPI"
+name = "nodeenv"
+license = "BSD-3-Clause"
+evidence = "LICENSE in the 1.12.0 wheel"
+
+[[package]]
+ecosystem = "PyPI"
+name = "pyasn1-modules"
+license = "BSD-2-Clause"
+evidence = "LICENSE.txt in the 0.4.2 wheel"
+
+[[package]]
+ecosystem = "PyPI"
+name = "pypdfium2"
+license = "Apache-2.0 OR BSD-3-Clause"
+evidence = "README and LICENSES/ in the 5.15.2 wheel; for pypdfium2 itself. The wheels also bundle PDFium and the libraries it uses, under their own licenses"
+
+[[package]]
+ecosystem = "PyPI"
+name = "python-dateutil"
+license = "BSD-3-Clause"
+evidence = "LICENSE in the 2.9.0.post0 wheel: BSD applies to all of it, and newer contributions are also under Apache-2.0"
+
+[[package]]
+ecosystem = "PyPI"
+name = "pywin32"
+license = "BSD-3-Clause AND LGPL-2.1-or-later AND MIT AND HPND AND Python-2.0"
+evidence = "license files in the 312 wheel: BSD style, but it bundles adodbapi (LGPL), Scintilla (HPND), MAPIStubLibrary (MIT) and IDLE (Python); PyPI's own field says only PSF"
+
+[[package]]
+ecosystem = "PyPI"
+name = "scipy"
+license = "BSD-3-Clause AND GPL-3.0-or-later WITH GCC-exception-3.1 AND LGPL-2.1-or-later"
+evidence = "LICENSE.txt in the 1.18.1 wheel: scipy is BSD-3-Clause and bundles GCC's libgfortran (GPL with the GCC runtime exception) and libquadmath (LGPL)"
+
+[[package]]
+ecosystem = "PyPI"
+name = "text-unidecode"
+license = "Artistic-1.0-Perl OR GPL-2.0-or-later"
+evidence = "LICENSE.txt in the 1.3 wheel"
+
+[[package]]
+ecosystem = "PyPI"
+name = "waitress"
+license = "ZPL-2.1"
+evidence = "LICENSE.txt in the 3.0.2 wheel"
+
+[[package]]
+ecosystem = "CRAN"
+name = "stringi"
+license = "BSD-3-Clause AND GPL-2.0-or-later AND Unicode-3.0"
+evidence = "LICENSE on CRAN: BSD-3-Clause; it bundles ICU4C (Unicode-3.0), and stri_stats_latex() uses code from Kile under GPL-2.0-or-later"

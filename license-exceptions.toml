@@ -1,0 +1,7 @@
+# Packages whose license is not on dependency-license-check's allowed list, and why each is fine here.
+
+[[package]]
+ecosystem = "npm"
+name = "caniuse-lite"
+license = "CC-BY-4.0"
+reason = "Browser data that red-on-logic's test projects pull in; it asks only for credit, and is never shipped"
