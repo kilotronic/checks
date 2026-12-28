@@ -652,6 +652,8 @@ jobs:
           uv pip install -q --python .venv -r .github/ci-requirements.txt -e ./lint -e ./git-identity -e ./data-leak-check \
             -e ./vendored-license-check -e ./dependency-license-check
       - uses: ./red-on-logic
+        with:
+          code-paths: "*/action.yml" # an Action's steps are code here: a test of them must fail on the base's
 
   ci:
     name: ci
