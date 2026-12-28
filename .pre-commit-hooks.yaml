@@ -77,7 +77,7 @@
   name: ruff format (Python)
   entry: ruff format --force-exclude
   language: python
-  additional_dependencies: [ruff==0.17.6]
+  additional_dependencies: [ruff==0.17.8]
   types_or: [python, pyi, jupyter]
   require_serial: true
 - id: prettier
@@ -107,7 +107,7 @@
   name: ruff check (Python)
   entry: ruff check --fix --exit-non-zero-on-fix --force-exclude
   language: python
-  additional_dependencies: [ruff==0.17.6]
+  additional_dependencies: [ruff==0.17.8]
   types_or: [python, pyi, jupyter]
   require_serial: true
 - id: markdownlint
