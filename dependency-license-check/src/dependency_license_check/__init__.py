@@ -5,4 +5,4 @@
 from dependency_license_check.check import main
 
 __all__ = ["main"]
-__version__ = "1.3.0"
+__version__ = "1.3.1"
