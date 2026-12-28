@@ -139,3 +139,14 @@ def test_the_dependency_license_hook_runs_for_every_lock_file_the_check_knows() 
         assert re.search(files, name) and re.search(files, f"sub/{name}"), name
     assert re.search(files, check["EXCEPTIONS"])
     assert not re.search(files, "docs/uv.lock.md")
+
+
+def test_a_list_that_cannot_be_uploaded_does_not_fail_the_license_check() -> None:
+    # The upload fails when the caller's GitHub storage allowance is used up, whatever the licenses are.
+    action = (ROOT / "dependency-license-check" / "action.yml").read_text()
+    steps = re.split(r"(?m)^    - name: ", action)[1:]
+    uploads = [s for s in steps if "actions/upload-artifact@" in s]
+    checks = [s for s in steps if "check.py" in s]
+    assert len(uploads) == len(checks) == 1
+    assert "      continue-on-error: true\n" in uploads[0]
+    assert "continue-on-error" not in checks[0]

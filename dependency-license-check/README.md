@@ -73,11 +73,12 @@ needs any more is reported as a warning. `ours` comes before the first `[[packag
 After `actions/checkout`:
 
 ```yaml
-- uses: kilotronic/checks/dependency-license-check@<commit of the release> # v1.3.0
+- uses: kilotronic/checks/dependency-license-check@<commit of the release> # v1.3.1
 ```
 
 Each run keeps the list as the file `open-source-licenses.csv` (artifact `open-source-licenses`) until GitHub deletes
-it. The list of any commit can be made again from its lock files.
+it. The list of any commit can be made again from its lock files, so a run whose upload fails (GitHub's storage
+allowance is used up, say) shows the error and still passes when the licenses do.
 
 ## pre-commit or prek hook
 
@@ -85,7 +86,7 @@ Runs when a lock file or `license-exceptions.toml` changes:
 
 ```yaml
 - repo: https://github.com/kilotronic/checks
-  rev: <commit of the release> # frozen: v1.3.0
+  rev: <commit of the release> # frozen: v1.3.1
   hooks:
     - id: dependency-license-check
 ```
@@ -93,7 +94,7 @@ Runs when a lock file or `license-exceptions.toml` changes:
 ## Command line
 
 ```bash
-uvx --from "git+https://github.com/kilotronic/checks.git@v1.3.0#subdirectory=dependency-license-check" \
+uvx --from "git+https://github.com/kilotronic/checks.git@v1.3.1#subdirectory=dependency-license-check" \
   dependency-license-check --inventory licenses.csv
 ```
 
